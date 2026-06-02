@@ -32,3 +32,7 @@ vp run @repro/app#check
 # npm_package_name: undefined
 # npm_lifecycle_event: undefined
 ```
+
+## Why
+
+`vp run` (backed by vite-task) does not inject npm/bun lifecycle variables. There is no workaround via `env` or `untrackedEnv` in `vite.config.ts` — those options only forward variables that already exist in the parent process. Since `npm_package_name` is set by bun/npm at invocation time, it never exists in the parent process when using `vp run`.
