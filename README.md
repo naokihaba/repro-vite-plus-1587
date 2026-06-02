@@ -4,7 +4,7 @@ Reproduction for [vite-plus#1587](https://github.com/voidzero-dev/vite-plus/issu
 
 ## Issue
 
-When running `package.json` scripts with `vp run`, npm lifecycle environment variables (`npm_package_*`, `npm_lifecycle_event`, etc.) are not set. These variables are set by `bun run` and `npm run`, so scripts that reference them behave differently under `vp run`.
+When migrating from `bun run` to `vp run`, scripts that reference npm lifecycle environment variables (`npm_package_name`, `npm_package_version`, `npm_lifecycle_event`, etc.) stop working because `vp run` does not set them.
 
 ## Steps to Reproduce
 
@@ -15,25 +15,54 @@ bun run check-env
 # npm_package_version: 1.0.0
 # npm_lifecycle_event: check-env
 
-# vp (broken)
+# vp (variables are not set)
 vp run check-env
 # npm_package_name: undefined
 # npm_package_version: undefined
 # npm_lifecycle_event: undefined
 ```
 
-## Missing Variables
+## Why
 
-| Variable | bun value | vp value |
-|---|---|---|
-| `npm_package_name` | `my-app` | `undefined` |
-| `npm_package_version` | `1.0.0` | `undefined` |
-| `npm_package_json` | `/path/to/package.json` | `undefined` |
-| `npm_lifecycle_event` | `check-env` | `undefined` |
-| `npm_lifecycle_script` | the command string | `undefined` |
-| `npm_config_local_prefix` | package dir | `undefined` |
+This is by design. `vp run` (backed by vite-task) does not implicitly inject npm/bun lifecycle variables. Instead, vite-task requires environment variables to be declared explicitly in `vite.config.ts` via `env` or `untrackedEnv`.
 
-## Environment
+## Migration
 
-- vp: run `vp --version` to check
-- bun: run `bun --version` to check
+### Before (bun)
+
+```json
+{
+  "scripts": {
+    "dist": "mkdir -p dist/$npm_package_name"
+  }
+}
+```
+
+### After (vp)
+
+Read package metadata directly in the script:
+
+```json
+{
+  "scripts": {
+    "dist": "node -e \"const {name}=require('./package.json'); require('fs').mkdirSync('dist/'+name,{recursive:true})\""
+  }
+}
+```
+
+Or define the task in `vite.config.ts` and pass the value explicitly:
+
+```ts
+// vite.config.ts
+import pkg from './package.json'
+
+export default {
+  run: {
+    tasks: {
+      dist: {
+        command: `mkdir -p dist/${pkg.name}`,
+      },
+    },
+  },
+}
+```
