@@ -1,8 +1,18 @@
 {
-  "name": "my-app",
-  "version": "1.0.0",
+  "name": "vite-project",
+  "version": "0.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
+    "dev": "vp dev",
+    "build": "tsc && vp build",
+    "preview": "vp preview",
     "check-env": "node -e \"console.log('npm_package_name:', process.env.npm_package_name, '\\nnpm_package_version:', process.env.npm_package_version, '\\nnpm_lifecycle_event:', process.env.npm_lifecycle_event)\""
-  }
+  },
+  "devDependencies": {
+    "typescript": "~6.0.2",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "packageManager": "pnpm@11.5.1"
 }
