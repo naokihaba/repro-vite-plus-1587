@@ -1,8 +1,7 @@
 {
   "name": "@repro/app",
-  "version": "0.0.0",
   "private": true,
   "scripts": {
-    "check": "node ./scripts/check.js"
+    "check": "node ../../scripts/print-env.mjs app-check"
   }
 }
